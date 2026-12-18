@@ -1,0 +1,34 @@
+# The live store on a server that already runs Traefik, which adds HTTPS. Secrets are in app.env and db.env on that
+# server only. DOMAIN is in .env there. First start: docker compose run --rm gadgetgully-app node scripts/seed.mjs
+name: gadgetgully
+services:
+  gadgetgully-app:
+    build: .
+    image: gadgetgully:latest
+    restart: unless-stopped
+    env_file: [{ path: app.env, format: raw }]
+    depends_on: { gadgetgully-db: { condition: service_healthy } }
+    networks: [private, web]
+    mem_limit: 1g
+    security_opt: ["no-new-privileges:true"]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=n8n_default
+      - traefik.http.routers.gadgetgully.rule=Host(`${DOMAIN}`)
+      - traefik.http.routers.gadgetgully.entrypoints=web,websecure
+      - traefik.http.routers.gadgetgully.tls=true
+      - traefik.http.routers.gadgetgully.tls.certresolver=mytlschallenge
+      - traefik.http.services.gadgetgully.loadbalancer.server.port=3000
+  gadgetgully-db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    env_file: [{ path: db.env, format: raw }]
+    volumes: ["data:/var/lib/postgresql/data"]
+    networks: [private]
+    mem_limit: 512m
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U gadgetgully -d gadgetgully"], interval: 5s, timeout: 3s, retries: 20 }
+networks:
+  private: {}
+  web: { external: true, name: n8n_default }
+volumes:
+  data: {}
