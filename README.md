@@ -74,4 +74,5 @@ Needs Node.js 22 or newer. Tests also need Google Chrome.
 ## More
 
 - [PLAN.md](PLAN.md): the build plan
+- [logs/](logs): the Claude Code session, with every prompt and reply. Keys, passwords and personal details are removed.
 - [CLAUDE.md](CLAUDE.md): the rules given to Claude Code, which was used to build this project

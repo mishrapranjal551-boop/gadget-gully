@@ -10,3 +10,4 @@ test-results
 next-env.d.ts
 app.env
 db.env
+/2026-*.txt
